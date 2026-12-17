@@ -57,26 +57,6 @@ if (navContext) {
   });
 }
 
-const hero = document.querySelector(".hero");
-const playHeroIntro = () => {
-  if (!hero || reducedMotion.matches) return;
-  hero.classList.add("is-printing");
-  const finishIntro = () => {
-    hero.classList.remove("is-printing");
-    window.removeEventListener("pointerdown", finishIntro, true);
-    window.removeEventListener("keydown", finishIntro, true);
-  };
-  window.addEventListener("pointerdown", finishIntro, true);
-  window.addEventListener("keydown", finishIntro, true);
-  window.setTimeout(finishIntro, 1650);
-};
-
-const mangaEntry = document.querySelector(".manga-entry");
-mangaEntry?.addEventListener("close", () => {
-  window.scrollTo({top: 0, behavior: "instant"});
-  playHeroIntro();
-});
-
 const dotCanvas = document.querySelector(".background-dots");
 const dotContext = dotCanvas?.getContext("2d");
 if (dotContext) {

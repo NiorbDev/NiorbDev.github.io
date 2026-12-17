@@ -41,6 +41,7 @@
       if (opening) return;
       opening = true;
       clearTimeout(blinkTimer);
+      window.scrollTo({top: 0, behavior: "instant"});
       if (motion.matches) {
         finish();
         return;
@@ -63,12 +64,12 @@
     const frameHeight = 200;
     const eyeY = 106;
     // Hero X's narrow stare and angular glasses, drawn for the interactive cutaway.
-    const eyeShape = new Path2D("M-105 -19 C-71 -26 -41 -27 -14 -22 L40 -10 L96 12 C68 26 44 30 12 28 C-35 26 -77 9 -105 -19 Z");
-    const liner = new Path2D("M-117 -25 L-73 -34 L-35 -32 L-9 -28 L42 -14 L100 11 L95 16 L36 -4 L-15 -15 L-60 -18 L-108 -15 Z");
-    const eyebrow = new Path2D("M-116 -52 L-75 -52 L-25 -43 L30 -24 L79 -5 L59 -3 L17 -15 L-34 -30 L-74 -39 L-108 -42 Z");
-    const lidCrease = new Path2D("M-92 12 C-57 33 -5 42 39 34 M-60 34 l11 8 M-48 38 l10 7 M-36 41 l9 5");
-    const lens = new Path2D("M-134 -40 Q-137 -47 -125 -46 L91 -23 Q108 -21 104 -8 L90 44 Q87 59 71 63 L-82 52 Q-106 50 -116 29 Z");
-    const lensGlint = new Path2D("M-120 -35 L-89 -31 L-111 7 Z M-96 -32 L-88 -31 L-108 16 L-112 11 Z");
+    const eyeShape = new Path2D("M-106 -15 C-80 -35 -38 -41 -4 -32 C31 -23 66 -4 95 12 C72 28 41 35 6 32 C-42 28 -82 8 -106 -15 Z");
+    const liner = new Path2D("M-122 -26 C-106 -21 -95 -29 -78 -36 C-52 -47 -21 -45 6 -36 C38 -26 70 -7 96 12 C70 1 37 -17 4 -27 C-28 -37 -58 -34 -80 -25 C-96 -19 -109 -13 -122 -26 Z");
+    const eyebrow = new Path2D("M-112 -54 C-79 -65 -47 -61 -17 -49 C14 -37 41 -23 66 -11 C41 -17 13 -27 -19 -37 C-51 -47 -83 -53 -112 -54 Z");
+    const lidCrease = new Path2D("M-91 9 C-65 29 -13 44 38 36 M-65 32 q5 5 10 7 M-54 36 q5 5 11 7 M-41 39 q4 4 10 6");
+    const lens = new Path2D("M-133 -33 C-139 -48 -128 -52 -113 -50 C-45 -47 28 -38 86 -26 C107 -21 113 -13 106 5 L91 43 C86 58 76 65 59 64 L-77 51 C-101 49 -114 39 -120 19 Z");
+    const lensGlint = new Path2D("M-120 -38 C-111 -38 -102 -37 -95 -36 C-104 -25 -111 -15 -116 -5 C-117 -17 -121 -29 -120 -38 Z");
     let pointer = null;
 
     function drawEye(centerX, mirror, gazeX, gazeY, openness) {
@@ -79,10 +80,16 @@
       context.fill(eyebrow);
       context.strokeStyle = "#8c8580";
       context.lineWidth = 1.4;
+      context.lineCap = "round";
+      context.lineJoin = "round";
       context.stroke(lidCrease);
       context.save();
       context.scale(1, openness);
-      context.fillStyle = "#f7f6f2";
+      const sclera = context.createLinearGradient(0, -35, 0, 35);
+      sclera.addColorStop(0, "#a8a093");
+      sclera.addColorStop(.5, "#eee9dc");
+      sclera.addColorStop(1, "#fffaf1");
+      context.fillStyle = sclera;
       context.fill(eyeShape);
       context.save();
       context.clip(eyeShape);
@@ -115,8 +122,6 @@
       context.ellipse(irisX - 9, irisY - 10, 5, 2.5, -.4, 0, Math.PI * 2);
       context.fillStyle = "#faf9f5";
       context.fill();
-      context.fillStyle = "#0002";
-      context.fillRect(-145, -55, 250, 47);
       context.restore();
 
       context.fillStyle = "#000";
@@ -129,9 +134,9 @@
       context.fillStyle = tint;
       context.fill(lens);
       context.strokeStyle = "#e1aa6b";
-      context.lineWidth = 2.8;
+      context.lineWidth = 2.2;
       context.stroke(lens);
-      context.fillStyle = "#fff1dc50";
+      context.fillStyle = "#fff1dc36";
       context.fill(lensGlint);
       context.restore();
     }
