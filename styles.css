@@ -274,6 +274,11 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
 .project-solver{grid-column:8/span 5;min-height:295px}
 .project-hough{grid-column:8/span 5;min-height:295px;color:var(--noir);background:var(--ivory);border:0}
 .project-wide-side{grid-row:1/span 2;min-height:610px}
+/* Sheet 01 priority: Fitamón leads (left), EntreCapas holds the full-height side
+   column, and the Solver closes the sheet as a full-width band underneath. */
+.project-card.project-slot-side{grid-column:8/span 5}
+.project-card.project-slot-band{grid-column:1/-1;grid-row:auto}
+.project-slot-side .ec-gallery{max-width:390px}
 .card-topline{width:100%;display:flex;justify-content:space-between;align-items:center;opacity:.78;font-size:.57rem}
 .card-index{font-size:1.05rem}
 .project-kicker{margin:2.4rem 0 .85rem;opacity:.76;font-size:.56rem}
@@ -403,7 +408,7 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
   }
   .fitamon-surface .card-topline{grid-area:top}
   .fitamon-signature{grid-area:sig}
-  .fitamon-stage{grid-area:stage;align-self:center;width:min(100%,320px);margin:1.5rem 0 0}
+  .fitamon-stage{grid-area:stage;align-self:center;width:min(100%,360px);margin:1.5rem 0 0}
   .project-theme-fitamon h3{grid-area:title;margin-top:1.4rem;font-size:clamp(3rem,8.4cqi,4.4rem)}
   .project-theme-fitamon .project-description{grid-area:desc}
   .project-theme-fitamon .tag-row{grid-area:tags;align-self:start}
@@ -666,6 +671,13 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
   :is(.cb-capture,.hg-capture){grid-area:shot;align-self:start}
   .cb-capture{margin-top:.2rem}
   .hg-capture{margin-top:.6rem}
+}
+/* Solver as a full-width band: the capture keeps a readable, bounded size. */
+@container (min-width:820px){
+  .cb-surface{grid-template-columns:minmax(0,1fr) minmax(0,340px);grid-template-rows:auto auto auto auto 1fr auto;grid-template-areas:"top top" "kick shot" "title shot" "desc shot" "tags shot" ". cta";column-gap:clamp(1.5rem,5cqi,3.5rem)}
+  .cb-surface .tag-row{align-self:start}
+  .project-theme-blocks h3{font-size:clamp(2.4rem,5cqi,3.2rem)}
+  .project-theme-blocks .project-description{max-width:44ch;font-size:.95rem}
 }
 
 /* Widget Diario — a calm personal-organizer identity read from the app itself:
