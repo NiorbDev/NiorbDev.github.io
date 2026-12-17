@@ -321,9 +321,6 @@ const prevSheetBtn = document.querySelector("[data-sheet-prev]");
 const nextSheetBtn = document.querySelector("[data-sheet-next]");
 const sheetStatus = document.querySelector("[data-sheet-status]");
 const sheetAside = projectsSection?.querySelector(".section-aside");
-const darkroomToggles = Array.from(document.querySelectorAll("[data-darkroom-toggle]"));
-const darkroomPill = document.querySelector(".darkroom-pill");
-const projectCards = Array.from(document.querySelectorAll(".projects .project-card"));
 
 if (projectsSection && projectsPress && projectSheets.length) {
   let activeSheet = 0;
@@ -378,66 +375,4 @@ if (projectsSection && projectsPress && projectSheets.length) {
     }, { threshold: 0.16 });
     pressObserver.observe(projectsPress);
   }
-
-  const setDarkroom = (enabled) => {
-    document.documentElement.classList.toggle("is-darkroom", enabled);
-    darkroomToggles.forEach((button) => {
-      button.setAttribute("aria-pressed", enabled ? "true" : "false");
-    });
-    if (darkroomPill) darkroomPill.hidden = !enabled;
-    if (enabled) projectCards.forEach((card) => card.classList.remove("is-previewing"));
-  };
-
-  darkroomToggles.forEach((button) => {
-    button.addEventListener("click", () => {
-      setDarkroom(!document.documentElement.classList.contains("is-darkroom"));
-    });
-  });
-
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.documentElement.classList.contains("is-darkroom")) {
-      setDarkroom(false);
-    }
-  });
-
-  projectCards.forEach((card) => {
-    let previewFrame = 0;
-    let previewX, previewY;
-    const stopPreview = () => {
-      cancelAnimationFrame(previewFrame);
-      previewFrame = 0;
-      card.classList.remove("is-previewing");
-    };
-    card.addEventListener("pointermove", (event) => {
-      if (event.pointerType !== "mouse") return;
-      if (event.target.closest("a, button") || document.documentElement.classList.contains("is-darkroom")) {
-        stopPreview();
-        return;
-      }
-      previewX = event.clientX;
-      previewY = event.clientY;
-      if (previewFrame) return;
-      previewFrame = requestAnimationFrame(() => {
-        previewFrame = 0;
-        if (document.documentElement.classList.contains("is-darkroom")) return;
-        const bounds = card.getBoundingClientRect();
-        card.style.setProperty("--preview-x", `${previewX - bounds.left - card.clientLeft}px`);
-        card.style.setProperty("--preview-y", `${previewY - bounds.top - card.clientTop}px`);
-        card.classList.add("is-previewing");
-      });
-    }, { passive: true });
-    card.addEventListener("pointerleave", stopPreview);
-
-    const plateButtons = Array.from(card.querySelectorAll("[data-plate-src]"));
-    const xrayImg = card.querySelector("[data-xray-img]");
-    if (xrayImg && plateButtons.length) {
-      plateButtons.forEach((btn) => {
-        btn.addEventListener("click", (event) => {
-          event.stopPropagation();
-          xrayImg.src = btn.dataset.plateSrc;
-          plateButtons.forEach((other) => other.classList.toggle("is-selected", other === btn));
-        });
-      });
-    }
-  });
 }
