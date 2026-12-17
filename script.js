@@ -76,9 +76,8 @@ const playHeroIntro = () => {
 };
 
 const mangaEntry = document.querySelector(".manga-entry");
-if (mangaEntry?.open) {
-  mangaEntry.addEventListener("close", playHeroIntro, {once: true});
-} else if (hero && !reducedMotion.matches && (enteredAtHero || replayIntro)) {
+mangaEntry?.addEventListener("close", playHeroIntro);
+if (!mangaEntry?.open && hero && !reducedMotion.matches && (replayIntro || (enteredAtHero && !reloadingPage))) {
   let alreadyOpened = false;
   try {
     alreadyOpened = sessionStorage.getItem("niorbdev-print-intro") === "played";
@@ -87,7 +86,7 @@ if (mangaEntry?.open) {
     // The entrance can still play when browser storage is unavailable.
   }
 
-  if (!alreadyOpened || replayIntro || reloadingPage) playHeroIntro();
+  if (!alreadyOpened || replayIntro) playHeroIntro();
 }
 
 const dotCanvas = document.querySelector(".background-dots");
