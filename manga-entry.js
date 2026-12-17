@@ -62,22 +62,25 @@
     const frameWidth = 620;
     const frameHeight = 200;
     const eyeY = 106;
-    const eyeShape = new Path2D("M-111 -14 C-80 -38 -40 -44 -2 -36 C43 -28 76 -6 102 12 C79 31 43 40 5 38 C-45 38 -85 16 -111 -14 Z");
-    const liner = new Path2D("M-143 -58 C-119 -43 -102 -41 -82 -47 C-44 -56 -12 -49 22 -39 C64 -26 86 -4 103 13 C64 -9 25 -25 -5 -28 C-49 -35 -83 -31 -110 -13 C-120 -41 -133 -50 -143 -58 Z");
-    const eyebrow = new Path2D("M-112 -70 C-75 -89 -25 -85 11 -71 C44 -60 69 -41 82 -28 C47 -47 16 -60 -14 -65 C-50 -72 -80 -73 -112 -70 Z");
-    const lidCrease = new Path2D("M-93 -55 C-51 -74 9 -61 52 -33 M-89 27 C-53 50 4 55 47 44 M-83 34 l10 10 M-74 37 l10 11 M-64 41 l11 10 M-52 45 l9 9");
-    const outerLashes = new Path2D("M-119 -30 Q-138 -31 -147 -49 Q-133 -38 -117 -42 Z M-108 -36 Q-123 -44 -128 -64 Q-119 -50 -99 -47 Z M-93 -41 Q-105 -51 -105 -65 Q-98 -54 -83 -48 Z M-79 -44 Q-86 -55 -83 -65 Q-78 -55 -69 -48 Z M-103 5 Q-110 17 -120 17 Q-109 9 -111 -1 Z");
+    // Hero X's narrow stare and angular glasses, drawn for the interactive cutaway.
+    const eyeShape = new Path2D("M-105 -19 C-71 -26 -41 -27 -14 -22 L40 -10 L96 12 C68 26 44 30 12 28 C-35 26 -77 9 -105 -19 Z");
+    const liner = new Path2D("M-117 -25 L-73 -34 L-35 -32 L-9 -28 L42 -14 L100 11 L95 16 L36 -4 L-15 -15 L-60 -18 L-108 -15 Z");
+    const eyebrow = new Path2D("M-116 -52 L-75 -52 L-25 -43 L30 -24 L79 -5 L59 -3 L17 -15 L-34 -30 L-74 -39 L-108 -42 Z");
+    const lidCrease = new Path2D("M-92 12 C-57 33 -5 42 39 34 M-60 34 l11 8 M-48 38 l10 7 M-36 41 l9 5");
+    const lens = new Path2D("M-134 -40 Q-137 -47 -125 -46 L91 -23 Q108 -21 104 -8 L90 44 Q87 59 71 63 L-82 52 Q-106 50 -116 29 Z");
+    const lensGlint = new Path2D("M-120 -35 L-89 -31 L-111 7 Z M-96 -32 L-88 -31 L-108 16 L-112 11 Z");
     let pointer = null;
 
     function drawEye(centerX, mirror, gazeX, gazeY, openness) {
       context.save();
       context.translate(centerX, eyeY);
       context.scale(mirror, 1);
-      context.fillStyle = "#dfded8";
+      context.fillStyle = "#e9eaeb";
       context.fill(eyebrow);
-      context.strokeStyle = "#aeada7";
+      context.strokeStyle = "#8c8580";
       context.lineWidth = 1.4;
       context.stroke(lidCrease);
+      context.save();
       context.scale(1, openness);
       context.fillStyle = "#f7f6f2";
       context.fill(eyeShape);
@@ -87,15 +90,15 @@
       const irisX = 2 + gazeX * mirror;
       const irisY = 2 + gazeY;
       const iris = context.createRadialGradient(irisX, irisY + 12, 3, irisX, irisY, 31);
-      iris.addColorStop(0, "#d8d6cf");
-      iris.addColorStop(.57, "#85847e");
-      iris.addColorStop(.9, "#41403c");
-      iris.addColorStop(1, "#151514");
+      iris.addColorStop(0, "#ffae56");
+      iris.addColorStop(.57, "#e97626");
+      iris.addColorStop(.9, "#76371e");
+      iris.addColorStop(1, "#201715");
       context.beginPath();
       context.ellipse(irisX, irisY, 29, 35, 0, 0, Math.PI * 2);
       context.fillStyle = iris;
       context.fill();
-      context.strokeStyle = "#242423ad";
+      context.strokeStyle = "#73351ba8";
       context.lineWidth = 1;
       for (let index = 0; index < 24; index++) {
         const angle = index * Math.PI / 12;
@@ -106,7 +109,7 @@
       }
       context.beginPath();
       context.ellipse(irisX, irisY, 12, 16, 0, 0, Math.PI * 2);
-      context.fillStyle = "#111";
+      context.fillStyle = "#ff7b24";
       context.fill();
       context.beginPath();
       context.ellipse(irisX - 9, irisY - 10, 5, 2.5, -.4, 0, Math.PI * 2);
@@ -118,11 +121,18 @@
 
       context.fillStyle = "#000";
       context.fill(liner);
-      context.strokeStyle = "#dedcd5";
-      context.lineWidth = 2;
-      context.stroke(liner);
-      context.fillStyle = "#e8e6df";
-      context.fill(outerLashes);
+      context.restore();
+
+      const tint = context.createLinearGradient(0, -48, 0, 64);
+      tint.addColorStop(0, "#d88c424f");
+      tint.addColorStop(1, "#d88c420d");
+      context.fillStyle = tint;
+      context.fill(lens);
+      context.strokeStyle = "#e1aa6b";
+      context.lineWidth = 2.8;
+      context.stroke(lens);
+      context.fillStyle = "#fff1dc50";
+      context.fill(lensGlint);
       context.restore();
     }
 
@@ -148,6 +158,9 @@
         const gazeY = pointer ? 13 * Math.tanh((pointer.y - centerY) / 170) : 0;
         drawEye(centerX, mirror, gazeX, gazeY, openness);
       }
+      context.strokeStyle = "#e1aa6b";
+      context.lineWidth = 3;
+      context.stroke(new Path2D("M271 92 C294 84 326 84 349 92"));
       if (blinkProgress < 1) queueDraw();
       else blinkStart = null;
     }
@@ -181,9 +194,4 @@
 
   if (shouldOpen) showEntry();
   else root.classList.remove("manga-entry-pending");
-  window.addEventListener("pageshow", (event) => {
-    if (event.persisted && window.scrollY < 80 && (!location.hash || location.hash === "#inicio")) {
-      showEntry();
-    }
-  });
 })();

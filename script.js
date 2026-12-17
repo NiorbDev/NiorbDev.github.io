@@ -58,12 +58,8 @@ if (navContext) {
 }
 
 const hero = document.querySelector(".hero");
-const replayIntro = new URLSearchParams(location.search).get("intro") === "1";
-const reloadingPage = performance.getEntriesByType("navigation")[0]?.type === "reload";
-const enteredAtHero = (!location.hash || location.hash === "#inicio") && window.scrollY < 80;
 const playHeroIntro = () => {
   if (!hero || reducedMotion.matches) return;
-  if (replayIntro) window.scrollTo({top: 0, behavior: "instant"});
   hero.classList.add("is-printing");
   const finishIntro = () => {
     hero.classList.remove("is-printing");
@@ -76,18 +72,10 @@ const playHeroIntro = () => {
 };
 
 const mangaEntry = document.querySelector(".manga-entry");
-mangaEntry?.addEventListener("close", playHeroIntro);
-if (!mangaEntry?.open && hero && !reducedMotion.matches && (replayIntro || (enteredAtHero && !reloadingPage))) {
-  let alreadyOpened = false;
-  try {
-    alreadyOpened = sessionStorage.getItem("niorbdev-print-intro") === "played";
-    sessionStorage.setItem("niorbdev-print-intro", "played");
-  } catch {
-    // The entrance can still play when browser storage is unavailable.
-  }
-
-  if (!alreadyOpened || replayIntro) playHeroIntro();
-}
+mangaEntry?.addEventListener("close", () => {
+  window.scrollTo({top: 0, behavior: "instant"});
+  playHeroIntro();
+});
 
 const dotCanvas = document.querySelector(".background-dots");
 const dotContext = dotCanvas?.getContext("2d");

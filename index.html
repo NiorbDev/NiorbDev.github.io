@@ -16,16 +16,15 @@
 <link rel="preload" as="image" href="assets/niorb-portrait-extension.webp">
 <script>
   (() => {
-    const replay = new URLSearchParams(location.search).get("intro") === "1";
     const navigation = performance.getEntriesByType("navigation")[0];
-    if (!replay && (navigation?.type === "reload" || (location.hash && location.hash !== "#inicio"))) return;
+    if (navigation?.type !== "reload") return;
     document.documentElement.classList.add("manga-entry-pending");
     setTimeout(() => document.documentElement.classList.remove("manga-entry-pending"), 4000);
   })();
 </script>
 <link rel="stylesheet" href="styles.css?v=manga-entry">
-<script src="manga-entry.js?v=2" defer></script>
-<script src="script.js?v=manga-blink" defer></script>
+<script src="manga-entry.js?v=hero-x" defer></script>
+<script src="script.js?v=reload-intro" defer></script>
 <script src="background-snake.js?v=applied-ai" defer></script>
 <script src="fish-egg.js?v=2" defer></script>
 </head>
