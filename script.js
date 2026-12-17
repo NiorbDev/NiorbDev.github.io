@@ -61,7 +61,24 @@ const hero = document.querySelector(".hero");
 const replayIntro = new URLSearchParams(location.search).get("intro") === "1";
 const reloadingPage = performance.getEntriesByType("navigation")[0]?.type === "reload";
 const enteredAtHero = (!location.hash || location.hash === "#inicio") && window.scrollY < 80;
-if (hero && !reducedMotion.matches && (enteredAtHero || replayIntro)) {
+const playHeroIntro = () => {
+  if (!hero || reducedMotion.matches) return;
+  if (replayIntro) window.scrollTo({top: 0, behavior: "instant"});
+  hero.classList.add("is-printing");
+  const finishIntro = () => {
+    hero.classList.remove("is-printing");
+    window.removeEventListener("pointerdown", finishIntro, true);
+    window.removeEventListener("keydown", finishIntro, true);
+  };
+  window.addEventListener("pointerdown", finishIntro, true);
+  window.addEventListener("keydown", finishIntro, true);
+  window.setTimeout(finishIntro, 1650);
+};
+
+const mangaEntry = document.querySelector(".manga-entry");
+if (mangaEntry?.open) {
+  mangaEntry.addEventListener("close", playHeroIntro, {once: true});
+} else if (hero && !reducedMotion.matches && (enteredAtHero || replayIntro)) {
   let alreadyOpened = false;
   try {
     alreadyOpened = sessionStorage.getItem("niorbdev-print-intro") === "played";
@@ -70,18 +87,7 @@ if (hero && !reducedMotion.matches && (enteredAtHero || replayIntro)) {
     // The entrance can still play when browser storage is unavailable.
   }
 
-  if (!alreadyOpened || replayIntro || reloadingPage) {
-    if (replayIntro) window.scrollTo({top: 0, behavior: "instant"});
-    hero.classList.add("is-printing");
-    const finishIntro = () => {
-      hero.classList.remove("is-printing");
-      window.removeEventListener("pointerdown", finishIntro, true);
-      window.removeEventListener("keydown", finishIntro, true);
-    };
-    window.addEventListener("pointerdown", finishIntro, true);
-    window.addEventListener("keydown", finishIntro, true);
-    window.setTimeout(finishIntro, 1650);
-  }
+  if (!alreadyOpened || replayIntro || reloadingPage) playHeroIntro();
 }
 
 const dotCanvas = document.querySelector(".background-dots");

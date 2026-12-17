@@ -14,12 +14,34 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,700&family=IBM+Plex+Mono:wght@400;500;700&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/niorb-portrait-extension.webp">
-<link rel="stylesheet" href="styles.css?v=applied-ai">
-<script src="script.js?v=frame-budget" defer></script>
+<script>
+  (() => {
+    const replay = new URLSearchParams(location.search).get("intro") === "1";
+    if (!replay && location.hash && location.hash !== "#inicio") return;
+    try {
+      if (!replay && localStorage.getItem("niorbdev-manga-entry") === "opened") return;
+    } catch {
+      // The entrance is available even when storage is blocked.
+    }
+    document.documentElement.classList.add("manga-entry-pending");
+    setTimeout(() => document.documentElement.classList.remove("manga-entry-pending"), 4000);
+  })();
+</script>
+<link rel="stylesheet" href="styles.css?v=manga-entry">
+<script src="manga-entry.js?v=1" defer></script>
+<script src="script.js?v=manga-entry" defer></script>
 <script src="background-snake.js?v=applied-ai" defer></script>
 <script src="fish-egg.js?v=2" defer></script>
 </head>
 <body>
+<dialog class="manga-entry" aria-label="Entrada al portafolio">
+  <div class="manga-entry-panel manga-entry-panel-top" aria-hidden="true"></div>
+  <div class="manga-entry-panel manga-entry-panel-bottom" aria-hidden="true"></div>
+  <button class="manga-entry-trigger" type="button" autofocus>
+    <canvas class="manga-entry-eyes" aria-hidden="true"></canvas>
+    <span class="manga-entry-label">Entrar al portafolio</span>
+  </button>
+</dialog>
 <svg class="palette-definitions" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
     <filter id="project-print-palette" color-interpolation-filters="sRGB">
