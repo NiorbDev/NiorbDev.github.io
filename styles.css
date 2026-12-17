@@ -274,21 +274,17 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
 .project-solver{grid-column:8/span 5;min-height:295px}
 .project-hough{grid-column:8/span 5;min-height:295px;color:var(--noir);background:var(--ivory);border:0}
 .project-wide-side{grid-row:1/span 2;min-height:610px}
-.project-cover{
-  position:relative;
-  isolation:isolate;
-  width:100%;
-  aspect-ratio:16 / 8;
-  margin:.5rem 0 0;
-  overflow:hidden;
-  background:#101114;
-  border:1px solid var(--line);
-}
-.project-cover > img,.project-cover > canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
-.project-cover > img{object-fit:cover}
-.project-cover > canvas{visibility:hidden;pointer-events:none}
-.project-cover.is-shattering > img{opacity:0}
-.project-cover.is-shattering > canvas{visibility:visible}
+/* Decorative project branding fills the whole panel, below the copy layer. */
+.project-art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none}
+.project-art > svg,.project-art > canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.project-art > canvas{visibility:hidden}
+.project-art.is-shattering > svg{visibility:hidden}
+.project-art.is-shattering > canvas{visibility:visible}
+.project-card{--card-bg:var(--charcoal)}
+.project-feature{--card-bg:var(--amber)}
+.project-hough{--card-bg:var(--ivory)}
+.project-surface :is(.card-topline,.project-kicker,h3,.project-description,.card-links a,.card-link){text-shadow:0 0 2px var(--card-bg),0 0 8px var(--card-bg),0 0 16px var(--card-bg)}
+.project-surface .tag-row span{background:var(--card-bg)}
 .card-topline{width:100%;display:flex;justify-content:space-between;align-items:center;opacity:.78;font-size:.57rem}
 .card-index{font-size:1.05rem}
 .project-kicker{margin:2.4rem 0 .85rem;opacity:.76;font-size:.56rem}
@@ -303,25 +299,6 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
 .card-links a:hover,.card-link:hover{color:var(--ivory)}
 .project-hough .card-link:hover{color:var(--amber)}
 
-.feature-decoration{position:absolute;top:18%;right:9%;width:36%;aspect-ratio:1;border:1px solid rgba(16,17,20,.42);border-radius:50%}
-.feature-decoration:before,.feature-decoration:after{content:"";position:absolute;inset:12%;border:1px solid rgba(16,17,20,.6);border-radius:50%;transform:rotate(39deg) scaleX(.55)}
-.feature-decoration:after{transform:rotate(-39deg) scaleX(.55)}
-.feature-decoration span{position:absolute;z-index:1;top:32%;left:36%;font:900 4.5rem var(--sans);animation:drift 4s ease-in-out infinite}
-.feature-decoration i,.feature-decoration b{position:absolute;width:8px;height:8px;background:var(--noir)}
-.feature-decoration i{left:14%;top:31%}
-.feature-decoration b{right:15%;bottom:23%;background:var(--ivory)}
-.solver-mark{position:absolute;right:1.5rem;bottom:1.5rem;display:flex;align-items:center;gap:.3rem;opacity:.72}
-.solver-mark span{width:18px;height:18px;border:1px solid var(--amber);transform:rotate(45deg);animation:hop 3s ease-in-out infinite}
-.solver-mark span:nth-child(2){animation-delay:.15s}
-.solver-mark span:nth-child(3){animation-delay:.3s}
-.solver-mark span:nth-child(4){animation-delay:.45s}
-.solver-mark span:nth-child(5){animation-delay:.6s}
-.solver-mark b{margin-left:.45rem;color:var(--amber);font:1.5rem var(--mono)}
-.hough-mark{position:absolute;right:1.4rem;bottom:1.2rem;width:82px;height:65px}
-.hough-mark i{position:absolute;inset:8px;border:1px solid rgba(16,17,20,.5);border-radius:50%;animation:radar 4s ease-out infinite}
-.hough-mark i:nth-child(2){animation-delay:1.3s}
-.hough-mark i:nth-child(3){animation-delay:2.6s}
-.hough-mark b{position:absolute;top:50%;left:50%;width:5px;height:5px;background:var(--noir);transform:translate(-50%,-50%)}
 .toolkit{padding-block:5rem;display:grid;grid-template-columns:.8fr 1.2fr;align-items:center;gap:clamp(2rem,8vw,8rem);border-block:1px solid var(--line)}
 .toolkit h2{margin:0;font-size:clamp(3rem,6.7vw,5.5rem)}
 .toolkit-copy>p{max-width:380px;color:var(--dim);line-height:1.7}
@@ -459,9 +436,6 @@ a.social-row:focus-visible{outline-offset:-5px;outline-color:var(--noir)}
 @keyframes ticker-loop{to{transform:translateX(var(--ticker-end,-50%))}}
 @keyframes gallery-loop{to{transform:translateY(-50%)}}
 @keyframes signal{50%{opacity:.4}}
-@keyframes drift{50%{transform:translate(7px,-7px)}}
-@keyframes hop{50%{transform:translateY(-5px) rotate(45deg)}}
-@keyframes radar{0%{transform:scale(.28);opacity:.72}100%{transform:scale(1.18);opacity:0}}
 @keyframes jolt{25%{transform:rotate(-3deg) scale(1.04)}75%{transform:rotate(2deg) scale(.99)}}
 @keyframes float{50%{transform:rotate(16deg)}}
 @media(max-width:980px){
@@ -507,7 +481,7 @@ a.social-row:focus-visible{outline-offset:-5px;outline-color:var(--noir)}
   .project-grid{display:flex;flex-direction:column}
   .project-card,.project-feature,.project-solver,.project-hough,.project-wide-side{min-height:350px}
   .project-feature{min-height:460px}
-  .feature-decoration{top:19%;right:7%;width:35%}
+  .project-art{opacity:.62}
   .project-kicker{margin-top:2rem}
   .toolkit{padding-block:4rem}
   .closing{min-height:420px;padding-block:4.4rem}
@@ -540,12 +514,14 @@ a.social-row:focus-visible{outline-offset:-5px;outline-color:var(--noir)}
   .ai-list>div:nth-last-child(2){border-bottom:1px solid var(--line)}
 }
 html:not(.has-js) .projects-toolbar{display:none}
-.motion-offscreen :is(.mosaic-track,.ticker-track,.signal-dot,.feature-decoration span,.solver-mark span,.hough-mark i,.closing-stamp){
+.motion-offscreen :is(.mosaic-track,.ticker-track,.signal-dot,.closing-stamp){
   animation-play-state:paused;
 }
 
 @media(prefers-reduced-motion:reduce){
   .background-dots,.background-snake{display:none}
+  .project-art > canvas{display:none}
+  .project-art.is-shattering > svg{visibility:visible}
   html{scroll-behavior:auto}
   *,*:before,*:after{animation:none!important;transition:none!important}
   .has-js .reveal{opacity:1;transform:none}

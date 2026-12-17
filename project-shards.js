@@ -1,13 +1,20 @@
 (() => {
+  // Shatters the decorative background of a project card under a mouse cursor.
+  // The SVG art stays as the static version (touch, reduced motion, no JS);
+  // on hover it is rasterized once per size into a canvas that breaks apart
+  // and reassembles. The copy layer sits above and never moves.
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const context = canvas.getContext("2d");
   const source = document.createElement("canvas");
   const sourceContext = source.getContext("2d");
-  if (!context || !sourceContext) return;
+  if (!context || !sourceContext || !window.XMLSerializer || !window.URL?.createObjectURL) return;
 
-  let activeCover;
+  const rasterCache = new WeakMap();
+  let activeArt = null;
+  let ready = false;
+  let token = 0;
   let tiles = [];
   let width = 0;
   let height = 0;
@@ -21,55 +28,90 @@
     frame = 0;
     lastTime = 0;
     cursor = null;
-    activeCover?.classList.remove("is-shattering");
-    activeCover = null;
+    ready = false;
+    token++;
+    activeArt?.classList.remove("is-shattering");
+    activeArt = null;
     canvas.remove();
   }
 
-  function mount(cover, image, bounds) {
-    reset();
-    width = bounds.width;
-    height = bounds.height;
-    density = Math.min(devicePixelRatio || 1, 1.5);
-    canvas.width = source.width = Math.round(width * density);
-    canvas.height = source.height = Math.round(height * density);
-    const scale = Math.max(source.width / image.naturalWidth, source.height / image.naturalHeight);
-    const imageWidth = image.naturalWidth * scale;
-    const imageHeight = image.naturalHeight * scale;
-    sourceContext.drawImage(image, (source.width - imageWidth) / 2, (source.height - imageHeight) / 2, imageWidth, imageHeight);
+  function rasterize(art) {
+    const key = `${width}x${height}@${density}`;
+    const cached = rasterCache.get(art);
+    if (cached?.key === key) return cached.promise;
 
-    const step = Math.max(12, Math.round(Math.min(width, height) / 13));
+    const clone = art.querySelector("svg").cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", Math.round(width * density));
+    clone.setAttribute("height", Math.round(height * density));
+    const blob = new Blob([new XMLSerializer().serializeToString(clone)], {type: "image/svg+xml"});
+    const url = URL.createObjectURL(blob);
+    const promise = new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+      image.onerror = () => { URL.revokeObjectURL(url); rasterCache.delete(art); reject(); };
+      image.src = url;
+    });
+    rasterCache.set(art, {key, promise});
+    return promise;
+  }
+
+  function buildTiles() {
+    const step = Math.max(14, Math.round(Math.min(width, height) / 12));
     tiles = [];
     for (let row = 0; row < height / step; row++) {
       const y = row * step;
       for (let x = row % 2 ? -step * .5 : 0; x < width; x += step) {
         const left = Math.max(0, x);
         const right = Math.min(width, x + step);
-        const noise = Math.sin(x * 13.7 + y * 27.1 + 1) * .5 + .5;
         tiles.push({
           x: left, y, width: right - left, height: Math.min(step, height - y),
-          noise, damage: 0, dx: 0, dy: 0
+          noise: Math.sin(x * 13.7 + y * 27.1 + 1) * .5 + .5,
+          damage: 0, dx: 0, dy: 0
         });
       }
     }
+  }
 
-    activeCover = cover;
-    cover.append(canvas);
-    context.setTransform(density, 0, 0, density, 0, 0);
-    context.drawImage(source, 0, 0, width, height);
-    cover.classList.add("is-shattering");
+  function activate(art) {
+    reset();
+    const bounds = art.getBoundingClientRect();
+    if (bounds.width < 2 || bounds.height < 2) return;
+    activeArt = art;
+    width = bounds.width;
+    height = bounds.height;
+    density = Math.min(devicePixelRatio || 1, 1.5);
+    const current = token;
+    rasterize(art).then((image) => {
+      if (current !== token || activeArt !== art) return;
+      canvas.width = source.width = Math.round(width * density);
+      canvas.height = source.height = Math.round(height * density);
+      sourceContext.clearRect(0, 0, source.width, source.height);
+      sourceContext.drawImage(image, 0, 0, source.width, source.height);
+      buildTiles();
+      art.append(canvas);
+      context.setTransform(density, 0, 0, density, 0, 0);
+      context.clearRect(0, 0, width, height);
+      context.drawImage(source, 0, 0, width, height);
+      art.classList.add("is-shattering");
+      ready = true;
+      if (!frame) frame = requestAnimationFrame(render);
+    }, () => {
+      if (current === token) reset();
+    });
   }
 
   function render(now) {
     frame = 0;
-    if (!activeCover?.getClientRects().length || motion.matches) {
+    if (!ready) return;
+    if (!activeArt?.getClientRects().length || motion.matches) {
       reset();
       return;
     }
 
     const dt = Math.min(now - (lastTime || now - 16), 42);
     lastTime = now;
-    const radius = Math.min(155, Math.max(70, Math.min(width, height) * .55));
+    const radius = Math.min(170, Math.max(80, Math.min(width, height) * .42));
     const broken = [];
     let moving = false;
     for (const tile of tiles) {
@@ -85,12 +127,13 @@
           tile.dy = dy / distance * shove - 14;
         }
       }
-      const response = target > tile.damage ? 52 : 200;
+      const response = target > tile.damage ? 52 : 220;
       tile.damage += (target - tile.damage) * (1 - Math.exp(-dt / response));
       if (Math.abs(target - tile.damage) > .012) moving = true;
       if (tile.damage > .025) broken.push(tile);
     }
 
+    // Fully recomposed and the cursor is gone: hand back to the static SVG.
     if (!cursor && !broken.length) {
       reset();
       return;
@@ -123,21 +166,24 @@
     else lastTime = 0;
   }
 
-  for (const cover of document.querySelectorAll("[data-project-cover]")) {
-    const image = cover.querySelector("img");
-    cover.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch" || motion.matches || !image.naturalWidth) return;
-      const bounds = image.getBoundingClientRect();
-      if (bounds.width < 2 || bounds.height < 2) return;
-      if (activeCover !== cover) mount(cover, image, bounds);
+  for (const card of document.querySelectorAll("[data-project-shatter]")) {
+    const art = card.querySelector("[data-project-art]");
+    if (!art?.querySelector("svg")) continue;
+    // Listening on the card (not the art) keeps the effect alive over the copy.
+    card.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch" || motion.matches) return;
+      if (activeArt !== art) activate(art);
+      if (activeArt !== art) return;
+      const bounds = art.getBoundingClientRect();
       cursor = {x: event.clientX - bounds.left, y: event.clientY - bounds.top};
-      if (!frame) frame = requestAnimationFrame(render);
+      if (ready && !frame) frame = requestAnimationFrame(render);
     }, {passive: true});
     for (const type of ["pointerleave", "pointercancel"]) {
-      cover.addEventListener(type, () => {
-        if (cover !== activeCover) return;
+      card.addEventListener(type, () => {
+        if (art !== activeArt) return;
         cursor = null;
-        if (!frame) frame = requestAnimationFrame(render);
+        if (!ready) reset();
+        else if (!frame) frame = requestAnimationFrame(render);
       });
     }
   }
