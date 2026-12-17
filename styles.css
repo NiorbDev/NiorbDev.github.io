@@ -284,13 +284,11 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
   background:#101114;
   border:1px solid var(--line);
 }
-.project-feature .project-cover{aspect-ratio:16 / 9}
 .project-cover > img,.project-cover > canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
 .project-cover > img{object-fit:cover}
-.project-cover[data-fit="contain"] > img{object-fit:contain}
 .project-cover > canvas{visibility:hidden;pointer-events:none}
-.project-cover.is-warping > img{opacity:0}
-.project-cover.is-warping > canvas{visibility:visible}
+.project-cover.is-shattering > img{opacity:0}
+.project-cover.is-shattering > canvas{visibility:visible}
 .card-topline{width:100%;display:flex;justify-content:space-between;align-items:center;opacity:.78;font-size:.57rem}
 .card-index{font-size:1.05rem}
 .project-kicker{margin:2.4rem 0 .85rem;opacity:.76;font-size:.56rem}
