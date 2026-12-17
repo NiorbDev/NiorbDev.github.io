@@ -276,10 +276,7 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
 .project-wide-side{grid-row:1/span 2;min-height:610px}
 /* Decorative project branding fills the whole panel, below the copy layer. */
 .project-art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none}
-.project-art > svg,.project-art > canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
-.project-art > canvas{visibility:hidden}
-.project-art.is-shattering > svg{visibility:hidden}
-.project-art.is-shattering > canvas{visibility:visible}
+.project-art > svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 .project-card{--card-bg:var(--charcoal)}
 .project-feature{--card-bg:var(--amber)}
 .project-hough{--card-bg:var(--ivory)}
@@ -298,6 +295,129 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
 .card-link{margin-top:1.2rem}
 .card-links a:hover,.card-link:hover{color:var(--ivory)}
 .project-hough .card-link:hover{color:var(--amber)}
+
+/* Fitamón: the whole panel follows the brand manual (night, cream, magenta,
+   diagonal cuts top-right / bottom-left, hard shadows, Anton + Archivo).
+   The cat is the official artwork, shown uncropped-in-scale from the brand
+   infographic; it is never redrawn, stretched or recolored. */
+.project-theme-fitamon{
+  --fit-ink:#0D0B0E;
+  --fit-bg:#131216;
+  --fit-cream:#F8E4D0;
+  --fit-cream-dim:#A99A8E;
+  --fit-magenta:#ED075B;
+  --fit-magenta-lift:#FF4F87;
+  --fit-magenta-deep:#7A0A30;
+  --fit-cut:14px;
+  --card-bg:var(--fit-bg);
+  container-type:inline-size;
+  color:var(--fit-cream);
+  background:transparent;
+  overflow:visible;
+  filter:drop-shadow(8px 8px 0 var(--fit-magenta-deep));
+  font-family:"Archivo",Arial,sans-serif;
+}
+.project-theme-fitamon:before,.project-theme-fitamon:after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
+}
+.project-theme-fitamon:before{--cut:var(--fit-cut);inset:0;background:var(--fit-magenta)}
+.project-theme-fitamon:after{
+  --cut:calc(var(--fit-cut) - 2px);
+  inset:4px;
+  background:
+    repeating-linear-gradient(135deg,rgba(248,228,208,.035) 0 1px,transparent 1px 10px),
+    var(--fit-bg);
+}
+.fitamon-deco{position:absolute;inset:4px;z-index:1;pointer-events:none;overflow:hidden}
+.fitamon-deco:before{
+  content:"";
+  position:absolute;
+  right:0;
+  bottom:0;
+  width:58%;
+  height:70%;
+  background-image:radial-gradient(circle,rgba(237,7,91,.32) 1.1px,transparent 1.5px);
+  background-size:9px 9px;
+  -webkit-mask-image:radial-gradient(ellipse at 80% 60%,#000 0%,transparent 70%);
+  mask-image:radial-gradient(ellipse at 80% 60%,#000 0%,transparent 70%);
+  opacity:0;
+}
+.project-theme-fitamon .project-surface :is(.card-topline,.project-kicker,h3,.project-description){text-shadow:none}
+.fitamon-surface{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.project-theme-fitamon .card-topline{opacity:1;color:var(--fit-cream-dim);font:600 .66rem/1.2 "Archivo",Arial,sans-serif;letter-spacing:.16em}
+.project-theme-fitamon .card-index{font:400 1.2rem/1 "Anton",Impact,sans-serif;letter-spacing:.02em;color:var(--fit-magenta-lift)}
+.fitamon-signature{display:flex;flex-wrap:wrap;align-items:center;gap:0 .7rem;margin:1.6rem 0 0;opacity:1}
+.fitamon-name{display:inline-flex;align-items:center;font:400 clamp(1.5rem,6cqi,2rem)/1 "Anton",Impact,sans-serif;letter-spacing:.08em;color:var(--fit-cream)}
+.fitamon-bolt{width:auto;height:clamp(1.5rem,6cqi,2rem);margin-right:.16em;fill:var(--fit-magenta);flex:none}
+.fitamon-event{font:600 .7rem/1.2 "Archivo",Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--fit-magenta-lift)}
+.fitamon-stage{position:relative;justify-self:center;width:min(76%,300px);margin:1.6rem 0 1.5rem;filter:drop-shadow(6px 6px 0 var(--fit-magenta-deep))}
+.fitamon-stage-frame{--cut:var(--fit-cut);padding:3px;background:var(--fit-cream);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+/* Window onto the infographic's header art: source box x 1150-1632, y 70-545
+   of the 1632x2112 file. The image keeps its native ratio; only the window moves. */
+.fitamon-stage-window{
+  --cut:calc(var(--fit-cut) - 2px);
+  position:relative;
+  overflow:hidden;
+  aspect-ratio:482/475;
+  background:var(--fit-ink);
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
+}
+.fitamon-stage-window img{position:absolute;left:-238.589%;top:-14.737%;width:338.589%;max-width:none;height:auto}
+.fitamon-star{position:absolute;z-index:2;width:22px;height:22px;fill:var(--fit-magenta)}
+.fitamon-star--a{top:-12px;left:-14px}
+.fitamon-star--b{right:-10px;bottom:22%;width:14px;height:14px;fill:var(--fit-cream)}
+.fitamon-tape{position:absolute;z-index:3;left:-10px;bottom:16px;padding:.32rem .7rem .28rem;background:var(--fit-cream);color:var(--fit-ink);font:400 .85rem/1 "Anton",Impact,sans-serif;letter-spacing:.08em;transform:rotate(-4deg)}
+.project-theme-fitamon h3{max-width:none;font:400 clamp(2.6rem,11cqi,4.2rem)/.88 "Anton",Impact,sans-serif;letter-spacing:.01em;color:var(--fit-cream)}
+.project-theme-fitamon h3 span{color:var(--fit-magenta)}
+.project-theme-fitamon .project-description{max-width:42ch;margin:1rem 0 0;opacity:1;color:var(--fit-cream);font:400 .95rem/1.6 "Archivo",Arial,sans-serif}
+.project-theme-fitamon .tag-row{margin-top:0;padding-top:1.1rem}
+.project-theme-fitamon .tag-row span{border-color:rgba(248,228,208,.55);background:var(--fit-bg);color:var(--fit-cream);font:600 .6rem/1 "Archivo",Arial,sans-serif;letter-spacing:.14em}
+.project-theme-fitamon .card-links{margin-top:1.5rem}
+.project-theme-fitamon .card-links .fitamon-button{padding:0;border:0;text-shadow:none;filter:drop-shadow(4px 4px 0 var(--fit-magenta-deep));transition:transform .12s cubic-bezier(.16,1,.3,1)}
+.fitamon-button span{
+  --cut:12px;
+  display:inline-flex;
+  align-items:center;
+  min-height:48px;
+  padding:.85rem 1.7rem .8rem;
+  background:var(--fit-magenta);
+  color:var(--fit-ink);
+  font:400 1.2rem/1 "Anton",Impact,sans-serif;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
+}
+.project-theme-fitamon .card-links .fitamon-button:hover span{background:var(--fit-magenta-lift)}
+.project-theme-fitamon .card-links .fitamon-button:active{transform:translate(2px,2px)}
+.project-theme-fitamon .fitamon-button:focus-visible{outline:2px solid var(--fit-magenta-lift);outline-offset:5px}
+/* Same sheet print-in, but the final clip leaves room for the 8px hard shadow. */
+.projects-press.is-printing .project-grid.is-active-sheet .project-theme-fitamon{animation-name:print-tile-fitamon}
+@keyframes print-tile-fitamon{
+  from{clip-path:inset(0 0 100% 0);transform:translateY(15px)}
+  to{clip-path:inset(-3px -12px -12px -3px);transform:translateY(0)}
+}
+/* Wide panel: copy on the left, the cat centered in its own column. */
+@container (min-width:600px){
+  .fitamon-surface{
+    height:100%;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    grid-template-rows:auto auto auto auto 1fr auto;
+    grid-template-areas:"top top" "sig stage" "title stage" "desc stage" "tags stage" "cta stage";
+    column-gap:clamp(1.25rem,4cqi,2.5rem);
+  }
+  .fitamon-surface .card-topline{grid-area:top}
+  .fitamon-signature{grid-area:sig}
+  .fitamon-stage{grid-area:stage;align-self:center;width:min(100%,320px);margin:1.5rem 0 0}
+  .project-theme-fitamon h3{grid-area:title;margin-top:1.4rem;font-size:clamp(3rem,8.4cqi,4.4rem)}
+  .project-theme-fitamon .project-description{grid-area:desc}
+  .project-theme-fitamon .tag-row{grid-area:tags;align-self:start}
+  .project-theme-fitamon .card-links{grid-area:cta;align-self:end}
+  .fitamon-deco:before{opacity:1}
+}
 
 .toolkit{padding-block:5rem;display:grid;grid-template-columns:.8fr 1.2fr;align-items:center;gap:clamp(2rem,8vw,8rem);border-block:1px solid var(--line)}
 .toolkit h2{margin:0;font-size:clamp(3rem,6.7vw,5.5rem)}
@@ -481,8 +601,11 @@ a.social-row:focus-visible{outline-offset:-5px;outline-color:var(--noir)}
   .project-grid{display:flex;flex-direction:column}
   .project-card,.project-feature,.project-solver,.project-hough,.project-wide-side{min-height:350px}
   .project-feature{min-height:460px}
-  .project-art{opacity:.62}
+  /* Stacked cards: copy spans the full width, so the art fades out toward the
+     top-left where the kicker and headline sit and keeps its bottom-right motif. */
+  .project-art{opacity:.55;-webkit-mask-image:linear-gradient(160deg,transparent 22%,#000 68%);mask-image:linear-gradient(160deg,transparent 22%,#000 68%)}
   .project-kicker{margin-top:2rem}
+  .fitamon-signature{margin-top:1.4rem}
   .toolkit{padding-block:4rem}
   .closing{min-height:420px;padding-block:4.4rem}
   .closing-stamp{right:-2%;top:21%;opacity:.75}
@@ -520,8 +643,6 @@ html:not(.has-js) .projects-toolbar{display:none}
 
 @media(prefers-reduced-motion:reduce){
   .background-dots,.background-snake{display:none}
-  .project-art > canvas{display:none}
-  .project-art.is-shattering > svg{visibility:visible}
   html{scroll-behavior:auto}
   *,*:before,*:after{animation:none!important;transition:none!important}
   .has-js .reveal{opacity:1;transform:none}
