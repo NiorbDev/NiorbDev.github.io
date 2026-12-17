@@ -162,7 +162,7 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
 }
 @keyframes print-tile{
   from{clip-path:inset(0 0 100% 0);transform:translateY(15px)}
-  to{clip-path:inset(-3px -3px -3px -3px);transform:translateY(0)}
+  to{clip-path:inset(var(--print-bleed,-3px));transform:translateY(0)}
 }
 
 .hero-gallery{--gallery-border:rgba(247,246,242,.72);height:var(--hero-height);min-width:0;min-height:0;position:relative;overflow:hidden;background:var(--noir);border:1px solid rgba(247,246,242,.42)}
@@ -274,14 +274,6 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
 .project-solver{grid-column:8/span 5;min-height:295px}
 .project-hough{grid-column:8/span 5;min-height:295px;color:var(--noir);background:var(--ivory);border:0}
 .project-wide-side{grid-row:1/span 2;min-height:610px}
-/* Decorative project branding fills the whole panel, below the copy layer. */
-.project-art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none}
-.project-art > svg{display:block;position:absolute;inset:0;width:100%;height:100%}
-.project-card{--card-bg:var(--charcoal)}
-.project-feature{--card-bg:var(--amber)}
-.project-hough{--card-bg:var(--ivory)}
-.project-surface :is(.card-topline,.project-kicker,h3,.project-description,.card-links a,.card-link){text-shadow:0 0 2px var(--card-bg),0 0 8px var(--card-bg),0 0 16px var(--card-bg)}
-.project-surface .tag-row span{background:var(--card-bg)}
 .card-topline{width:100%;display:flex;justify-content:space-between;align-items:center;opacity:.78;font-size:.57rem}
 .card-index{font-size:1.05rem}
 .project-kicker{margin:2.4rem 0 .85rem;opacity:.76;font-size:.56rem}
@@ -418,6 +410,314 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
   .project-theme-fitamon .card-links{grid-area:cta;align-self:end}
   .fitamon-deco:before{opacity:1}
 }
+
+/* Shared by the branded panels below: each one draws its own surface, so the
+   copy and the real captures sit on a grid instead of over decorative art. */
+:is(.project-theme-entrecapas,.project-theme-blocks,.project-theme-hough,.project-theme-widget){container-type:inline-size;padding:0}
+:is(.ec-surface,.cb-surface,.hg-surface,.wd-surface){flex:1;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+:is(.ec-surface,.cb-surface,.hg-surface,.wd-surface) :is(.card-topline,.project-kicker,.project-description){opacity:1}
+:is(.ec-surface,.cb-surface,.hg-surface,.wd-surface) h3{max-width:none;text-transform:none}
+:is(.ec-surface,.cb-surface,.hg-surface,.wd-surface) .tag-row{margin-top:0}
+:is(.cb-surface,.hg-surface,.wd-surface) .card-link{justify-self:start;justify-content:center}
+:is(.ec-capture,.cb-capture,.hg-capture,.wd-capture){margin:0}
+/* Captures are shown whole, at their own ratio and colors: frames live around them, never on them. */
+:is(.ec-capture,.cb-capture,.hg-slide,.wd-capture) img{display:block;width:100%;height:auto}
+
+/* EntreCapas — the app's own Chocolate & Sakura theme: its palette, Palatino
+   headings over Trebuchet UI, double seams, stitched paper cards and the
+   chocolate button with a sakura underline. The gingham band, bow and flowers
+   are drawn here from scratch: the app's textile images are not licensed for reuse. */
+.project-theme-entrecapas{
+  --ec-chocolate:#443025;
+  --ec-cocoa:#694637;
+  --ec-milk-tea:#aa7f66;
+  --ec-sakura:#ec9c9d;
+  --ec-rose:#f2cfca;
+  --ec-cream:#fff9ed;
+  --ec-paper:#fffcf7;
+  --ec-muted:#806455;
+  --ec-seam:#dbc4b4;
+  --ec-accent:#854456;
+  --ec-serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --ec-ui:"Trebuchet MS","Segoe UI",sans-serif;
+  --ec-band:58px;
+  --print-bleed:-8px;
+  flex-direction:column;
+  color:var(--ec-chocolate);
+  background:radial-gradient(circle,rgba(170,127,102,.12) 1px,transparent 1.4px) 0 0/16px 16px,var(--ec-cream);
+  border:2px solid var(--ec-chocolate);
+  border-radius:18px;
+  box-shadow:0 0 0 5px rgba(242,207,202,.42);
+  font-family:var(--ec-ui);
+  transition:box-shadow .3s ease,transform .35s cubic-bezier(.2,.75,.25,1);
+}
+.project-theme-entrecapas:hover{border-color:var(--ec-chocolate);box-shadow:0 0 0 5px rgba(236,156,157,.7)}
+/* Inner stitching, like the app's dashed seams. */
+.project-theme-entrecapas:after{content:"";position:absolute;z-index:1;inset:calc(var(--ec-band) + 16px) 10px 10px;border:1.5px dashed var(--ec-seam);border-radius:10px;pointer-events:none}
+.ec-textile{
+  position:relative;
+  z-index:2;
+  flex:none;
+  height:var(--ec-band);
+  border-bottom:6px double var(--ec-chocolate);
+  border-radius:16px 16px 0 0;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 37px,rgba(236,156,157,.95) 37px 40px,transparent 40px 52px),
+    repeating-linear-gradient(90deg,rgba(255,249,237,.8) 0 1px,transparent 1px 13px),
+    repeating-linear-gradient(0deg,rgba(255,249,237,.8) 0 1px,transparent 1px 13px),
+    repeating-linear-gradient(90deg,rgba(170,127,102,.32) 0 13px,transparent 13px 26px),
+    repeating-linear-gradient(0deg,rgba(170,127,102,.32) 0 13px,transparent 13px 26px),
+    var(--ec-rose);
+}
+.ec-textile:after{content:"";position:absolute;left:0;right:0;bottom:6px;border-top:2px dashed var(--ec-cream)}
+.ec-bow{position:absolute;z-index:1;right:clamp(4.2rem,14%,7rem);bottom:-26px;width:64px;height:42px;overflow:visible}
+.ec-bow-loop{fill:var(--ec-sakura);stroke:var(--ec-chocolate);stroke-width:1.6;stroke-linejoin:round}
+.ec-bow-tail{fill:var(--ec-accent);stroke:var(--ec-chocolate);stroke-width:1.4;stroke-linejoin:round}
+.ec-bow-fold{fill:none;stroke:var(--ec-accent);stroke-width:1.3;stroke-linecap:round}
+.ec-bow-knot{fill:var(--ec-rose);stroke:var(--ec-chocolate);stroke-width:1.6}
+.ec-flower{position:absolute;width:22px;height:22px;fill:var(--ec-paper);stroke:var(--ec-accent);stroke-width:.9}
+.ec-flower circle{fill:var(--ec-sakura);stroke:none}
+.ec-flower--a{left:22px;top:9px}
+.ec-flower--b{left:52px;top:27px;width:15px;height:15px}
+.ec-surface{position:relative;z-index:2;padding:clamp(1.5rem,3.4vw,2.3rem) clamp(1.5rem,3.4vw,2.5rem) clamp(1.5rem,3.4vw,2.3rem)}
+.project-theme-entrecapas .card-topline{color:var(--ec-muted);font:700 .68rem/1.2 var(--ec-ui);letter-spacing:.15em}
+.project-theme-entrecapas .card-index{font:italic 500 1.4rem/1 var(--ec-serif);letter-spacing:0;color:var(--ec-accent)}
+.project-theme-entrecapas .project-kicker{margin:1.6rem 0 .7rem;color:var(--ec-accent);font:700 .72rem/1.3 var(--ec-ui);letter-spacing:.15em}
+.project-theme-entrecapas h3{font:500 clamp(2.3rem,6.3cqi,3.3rem)/1.06 var(--ec-serif);letter-spacing:-.035em;color:var(--ec-chocolate)}
+.project-theme-entrecapas h3 em{color:var(--ec-accent)}
+.project-theme-entrecapas .project-description{max-width:36ch;margin:1rem 0 0;color:var(--ec-cocoa);font:400 .95rem/1.65 var(--ec-ui)}
+.ec-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.8rem,2.6cqi,1.3rem);align-items:start;margin-top:2rem}
+.ec-capture{position:relative;padding:8px 8px 0;border:1px solid var(--ec-seam);border-radius:7px;background:var(--ec-paper);box-shadow:3px 4px 0 rgba(221,195,179,.75)}
+.ec-capture + .ec-capture{margin-top:1.5rem}
+/* A hanger hook above each capture: the collection literally hangs on the rail. */
+.ec-capture:before{content:"";position:absolute;left:50%;top:-13px;width:16px;height:13px;border:2px solid var(--ec-cocoa);border-bottom:0;border-radius:9px 9px 0 0;transform:translateX(-50%)}
+.ec-capture img{border:1px solid #f0e4dc}
+.ec-capture figcaption{padding:.5rem 0 .55rem;color:var(--ec-accent);font:700 .72rem/1.2 var(--ec-ui);letter-spacing:.08em;text-align:center}
+.project-theme-entrecapas .tag-row{padding-top:1.4rem}
+.project-theme-entrecapas .tag-row span{padding:.38rem .62rem;border:0;border-radius:4px;color:var(--ec-accent);background:var(--ec-rose);font:700 .74rem/1.2 var(--ec-ui);letter-spacing:.02em;text-transform:none}
+.project-theme-entrecapas .card-links{gap:.75rem;margin-top:1.3rem}
+.project-theme-entrecapas .card-links a.ec-button{
+  min-height:46px;
+  padding:0 1.1rem;
+  border:1px solid var(--ec-milk-tea);
+  border-radius:8px;
+  color:var(--ec-cocoa);
+  background:var(--ec-paper);
+  font:700 .86rem/1 var(--ec-ui);
+  letter-spacing:.01em;
+  text-transform:none;
+  transition:background .2s,color .2s,transform .2s;
+}
+.project-theme-entrecapas .card-links a.ec-button--primary{border-color:var(--ec-chocolate);color:var(--ec-cream);background:var(--ec-chocolate);box-shadow:0 3px 0 var(--ec-sakura)}
+.project-theme-entrecapas .card-links a.ec-button:hover{color:var(--ec-chocolate);background:var(--ec-rose);transform:translateY(-1px)}
+.project-theme-entrecapas .card-links a.ec-button--primary:hover{color:var(--ec-cream);background:var(--ec-cocoa)}
+.project-theme-entrecapas a:focus-visible{outline:3px solid var(--ec-accent);outline-offset:3px}
+@container (min-width:620px){
+  .ec-surface{
+    grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
+    grid-template-rows:auto auto auto auto 1fr auto;
+    grid-template-areas:"top top" "kick gal" "title gal" "desc gal" "tags gal" "cta gal";
+    column-gap:clamp(1.5rem,4.5cqi,2.75rem);
+  }
+  .ec-surface .card-topline{grid-area:top}
+  .ec-surface .project-kicker{grid-area:kick}
+  .ec-surface h3{grid-area:title}
+  .ec-surface .project-description{grid-area:desc}
+  .ec-surface .tag-row{grid-area:tags;align-self:end}
+  .ec-surface .card-links{grid-area:cta}
+  .ec-gallery{grid-area:gal;margin-top:2.4rem}
+}
+
+/* Color Block Jam Solver — a console-board identity taken from the solver's own
+   output: graphite cells, grey wall tiles, the real level's block colors, a
+   monospaced console voice and an A* route (start, expanded nodes, goal). */
+.project-theme-blocks{
+  --cb-bg:#16171b;
+  --cb-cell:#1f2024;
+  --cb-wall:#4b4c53;
+  --cb-ink:#ece9e2;
+  --cb-dim:#c4c1b9;
+  --cb-cap:#9d9a93;
+  --cb-e:#c98b80;
+  --cb-f:#b3a6e0;
+  --cb-d:#9cc09c;
+  --cb-b:#8aa7c9;
+  --cb-c:#e3c77a;
+  color:var(--cb-ink);
+  border:1px solid #3a3b42;
+  border-radius:6px;
+  background:
+    linear-gradient(rgba(236,233,226,.035) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,rgba(236,233,226,.035) 1px,transparent 1px) 0 0/24px 24px,
+    var(--cb-bg);
+  font-family:"Space Grotesk",Arial,sans-serif;
+}
+.project-theme-blocks:hover{border-color:var(--cb-f)}
+/* Board edge: a top row of the level's block colors and a left wall of "#" tiles. */
+.cb-walls{position:absolute;z-index:1;inset:0;pointer-events:none}
+.cb-walls:before,.cb-walls:after{content:"";position:absolute}
+.cb-walls:before{
+  top:0;left:0;right:0;height:8px;
+  background:linear-gradient(90deg,var(--cb-wall) 0 24px,var(--cb-e) 24px 22%,var(--cb-f) 22% 40%,var(--cb-d) 40% 56%,var(--cb-b) 56% 70%,var(--cb-c) 70% 84%,var(--cb-wall) 84%);
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 22px,transparent 22px 24px);
+  mask:repeating-linear-gradient(90deg,#000 0 22px,transparent 22px 24px);
+}
+.cb-walls:after{
+  top:10px;left:0;bottom:0;width:8px;background:var(--cb-wall);
+  -webkit-mask:repeating-linear-gradient(180deg,#000 0 22px,transparent 22px 24px);
+  mask:repeating-linear-gradient(180deg,#000 0 22px,transparent 22px 24px);
+}
+.cb-surface{position:relative;z-index:2;padding:clamp(1.35rem,3vw,1.75rem) clamp(1.2rem,3vw,1.6rem) clamp(1.3rem,3vw,1.6rem) calc(8px + clamp(1.1rem,3vw,1.5rem))}
+.project-theme-blocks .card-topline{gap:.75rem;color:var(--cb-cap);font:400 .62rem/1.2 "Space Mono",monospace;letter-spacing:.12em}
+.project-theme-blocks .card-index{padding:.25rem .4rem;border-radius:2px;color:var(--cb-ink);background:var(--cb-wall);font:700 .78rem/1 "Space Mono",monospace;letter-spacing:0}
+.cb-route{flex:1 1 auto;min-width:0;max-width:104px;height:18px;margin-left:auto}
+.cb-route-edge{fill:none;stroke:var(--cb-wall);stroke-width:2;stroke-dasharray:3 4}
+.cb-route-start{fill:var(--cb-d)}
+.cb-route-node{fill:var(--cb-bg);stroke:var(--cb-b);stroke-width:2}
+.cb-route-goal{fill:none;stroke:var(--cb-c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.project-theme-blocks .project-kicker{margin:1.25rem 0 .55rem;color:var(--cb-f);font:700 .66rem/1.3 "Space Mono",monospace;letter-spacing:.12em}
+.project-theme-blocks h3{font:700 clamp(2rem,8cqi,2.6rem)/.98 "Space Grotesk",Arial,sans-serif;letter-spacing:-.045em;color:var(--cb-ink)}
+.project-theme-blocks h3 span{color:var(--cb-d)}
+.project-theme-blocks .project-description{max-width:34ch;margin:.8rem 0 0;color:var(--cb-dim);font:400 .86rem/1.55 "Space Grotesk",Arial,sans-serif}
+.cb-capture{margin-top:1.15rem;padding:6px;border:1px solid #3a3b42;border-radius:4px;background:#0d0e11}
+.cb-capture figcaption{padding:.45rem .1rem .1rem;color:var(--cb-cap);font:400 .6rem/1.2 "Space Mono",monospace;letter-spacing:.05em}
+.project-theme-blocks .tag-row{gap:.4rem;padding-top:1rem}
+.project-theme-blocks .tag-row span{padding:.36rem .55rem .36rem .5rem;border:0;border-left:6px solid var(--cb-b);border-radius:2px;color:var(--cb-ink);background:var(--cb-cell);font:700 .6rem/1.2 "Space Mono",monospace;letter-spacing:.03em;text-transform:none}
+.project-theme-blocks .tag-row span:nth-child(2){border-left-color:var(--cb-c)}
+.project-theme-blocks .tag-row span:nth-child(3){border-left-color:var(--cb-e)}
+.project-theme-blocks .card-link.cb-button{
+  min-height:44px;margin-top:1rem;padding:0 1rem;border:0;border-radius:4px;
+  color:var(--cb-bg);background:var(--cb-f);box-shadow:inset 0 -4px 0 rgba(16,17,20,.22);
+  font:700 .66rem/1 "Space Mono",monospace;letter-spacing:.06em;
+  transition:background .2s,transform .2s;
+}
+.project-theme-blocks .card-link.cb-button:hover{color:var(--cb-bg);background:var(--cb-ink);transform:translateY(-1px)}
+.project-theme-blocks a:focus-visible{outline:2px solid var(--cb-f);outline-offset:3px}
+
+/* Detección de círculos — a vision-lab calibration sheet: cool graph paper,
+   a ruler edge, registration brackets around the specimen and a detection
+   reticle. The detector's real output keeps its own colors inside the slide. */
+.project-theme-hough{
+  --hg-paper:#eef2f0;
+  --hg-ink:#10262c;
+  --hg-muted:#3b555b;
+  --hg-teal:#0b6670;
+  --hg-grid:rgba(11,102,112,.08);
+  --hg-grid-major:rgba(11,102,112,.15);
+  color:var(--hg-ink);
+  border:1px solid var(--hg-ink);
+  background:
+    linear-gradient(var(--hg-grid-major) 1px,transparent 1px) 0 12px/40px 40px,
+    linear-gradient(90deg,var(--hg-grid-major) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(var(--hg-grid) 1px,transparent 1px) 0 12px/8px 8px,
+    linear-gradient(90deg,var(--hg-grid) 1px,transparent 1px) 0 0/8px 8px,
+    var(--hg-paper);
+  font-family:"Barlow",Arial,sans-serif;
+}
+.project-theme-hough:hover{border-color:var(--hg-teal)}
+.hg-ruler{position:absolute;z-index:1;inset:0;pointer-events:none}
+.hg-ruler:before{
+  content:"";position:absolute;top:0;left:0;right:0;height:12px;
+  border-bottom:1px solid var(--hg-ink);
+  background:
+    repeating-linear-gradient(90deg,var(--hg-ink) 0 1px,transparent 1px 40px) 0 0/100% 100% no-repeat,
+    repeating-linear-gradient(90deg,var(--hg-ink) 0 1px,transparent 1px 8px) 0 100%/100% 5px no-repeat,
+    #f8faf9;
+}
+.hg-surface{position:relative;z-index:2;padding:calc(12px + clamp(1.15rem,2.6vw,1.55rem)) clamp(1.2rem,3vw,1.6rem) clamp(1.3rem,3vw,1.6rem)}
+.project-theme-hough .card-topline{color:var(--hg-muted);font:500 .62rem/1.2 "DM Mono",monospace;letter-spacing:.12em}
+.project-theme-hough .card-index{font:700 1.25rem/1 "Barlow Condensed",Arial,sans-serif;color:var(--hg-teal)}
+.project-theme-hough .project-kicker{display:flex;align-items:center;gap:.45rem;margin:1.25rem 0 .55rem;color:var(--hg-teal);font:500 .64rem/1.3 "DM Mono",monospace;letter-spacing:.12em}
+.hg-reticle{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.project-theme-hough h3{font:700 clamp(2.15rem,9cqi,2.9rem)/.92 "Barlow Condensed",Arial,sans-serif;letter-spacing:0;text-transform:uppercase;color:var(--hg-ink)}
+.project-theme-hough h3 span{color:var(--hg-teal)}
+.project-theme-hough .project-description{max-width:36ch;margin:.8rem 0 0;color:var(--hg-muted);font:400 .9rem/1.55 "Barlow",Arial,sans-serif}
+.hg-capture{margin-top:1.3rem}
+.hg-slide{position:relative;padding:5px;background:var(--hg-ink)}
+.hg-slide:before,.hg-slide:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--hg-teal);pointer-events:none}
+.hg-slide:before{top:-7px;left:-7px;border-right:0;border-bottom:0}
+.hg-slide:after{right:-7px;bottom:-7px;border-left:0;border-top:0}
+.hg-capture figcaption{padding:.55rem 0 0;color:var(--hg-muted);font:400 .6rem/1.2 "DM Mono",monospace;letter-spacing:.05em}
+.project-theme-hough .tag-row{padding-top:1rem}
+.project-theme-hough .tag-row span{padding:.34rem .55rem;border:1px solid var(--hg-ink);border-radius:0;color:var(--hg-ink);background:var(--hg-paper);font:500 .62rem/1.2 "DM Mono",monospace;letter-spacing:.06em}
+.project-theme-hough .card-link.hg-button{
+  min-height:44px;margin-top:1rem;padding:0 1rem 0 1.2rem;border:0;
+  color:var(--hg-paper);background:var(--hg-ink);box-shadow:inset 4px 0 0 var(--hg-teal);
+  font:500 .66rem/1 "DM Mono",monospace;letter-spacing:.08em;
+  transition:background .2s;
+}
+.project-theme-hough .card-link.hg-button:hover{color:var(--hg-paper);background:var(--hg-teal)}
+.project-theme-hough a:focus-visible{outline:2px solid var(--hg-teal);outline-offset:3px}
+
+/* Two-column board for the narrow side panels: copy left, the real capture right. */
+@container (min-width:440px){
+  :is(.cb-surface,.hg-surface){
+    grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    grid-template-rows:auto auto auto 1fr auto;
+    grid-template-areas:"top top" "kick shot" "title shot" "desc shot" "tags cta";
+    column-gap:clamp(1rem,4cqi,1.5rem);
+  }
+  :is(.cb-surface,.hg-surface) .card-topline{grid-area:top}
+  :is(.cb-surface,.hg-surface) .project-kicker{grid-area:kick}
+  :is(.cb-surface,.hg-surface) h3{grid-area:title}
+  :is(.cb-surface,.hg-surface) .project-description{grid-area:desc}
+  :is(.cb-surface,.hg-surface) .tag-row{grid-area:tags;align-self:end}
+  :is(.cb-surface,.hg-surface) .card-link{grid-area:cta;align-self:end;justify-self:start}
+  :is(.cb-capture,.hg-capture){grid-area:shot;align-self:start}
+  .cb-capture{margin-top:.2rem}
+  .hg-capture{margin-top:.6rem}
+}
+
+/* Widget Diario — a calm personal-organizer identity read from the app itself:
+   deep navy, mint actions, rounded trays, the ✦ mark and the mint top bar of
+   the home-screen widget, set in Lexend for legibility. */
+.project-theme-widget{
+  --wd-bg:#121a29;
+  --wd-tray:#0d1420;
+  --wd-card:#1b2638;
+  --wd-text:#eef3f7;
+  --wd-muted:#a9b5c4;
+  --wd-mint:#8fe0bd;
+  --wd-mint-solid:#8ae6bd;
+  --wd-ink:#0f1a24;
+  color:var(--wd-text);
+  border:1px solid rgba(143,224,189,.22);
+  border-radius:28px;
+  background:var(--wd-bg);
+  font-family:"Lexend",Arial,sans-serif;
+}
+.project-theme-widget:hover{border-color:rgba(143,224,189,.55)}
+.wd-calm{position:absolute;z-index:1;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.wd-calm:before{content:"";position:absolute;top:18px;left:28px;right:28px;height:4px;border-radius:4px;background:var(--wd-mint)}
+.wd-calm:after{
+  content:"";position:absolute;right:0;bottom:0;width:80%;height:55%;
+  background-image:radial-gradient(circle,rgba(238,243,247,.1) 1.2px,transparent 1.7px);
+  background-size:14px 14px;
+  -webkit-mask-image:radial-gradient(ellipse at 100% 100%,#000,transparent 72%);
+  mask-image:radial-gradient(ellipse at 100% 100%,#000,transparent 72%);
+}
+.wd-surface{position:relative;z-index:2;padding:calc(22px + clamp(1.2rem,2.8vw,1.6rem)) clamp(1.3rem,3vw,2rem) clamp(1.4rem,3vw,2rem)}
+.project-theme-widget .card-topline{color:var(--wd-muted);font:500 .66rem/1.2 "Lexend",Arial,sans-serif;letter-spacing:.1em}
+.project-theme-widget .card-index{display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:12px;color:var(--wd-mint);background:var(--wd-card);font:600 .85rem/1 "Lexend",Arial,sans-serif}
+.project-theme-widget .project-kicker{display:flex;align-items:center;gap:.45rem;margin:1.15rem 0 .55rem;color:var(--wd-mint);font:600 .72rem/1.3 "Lexend",Arial,sans-serif;letter-spacing:.07em}
+.wd-spark{font-size:.95rem;line-height:1}
+.project-theme-widget h3{font:600 clamp(2rem,9cqi,2.7rem)/1.06 "Lexend",Arial,sans-serif;letter-spacing:-.03em;color:var(--wd-text)}
+.project-theme-widget h3 span{color:var(--wd-mint)}
+.project-theme-widget .project-description{max-width:38ch;margin:.85rem 0 0;color:var(--wd-muted);font:400 .9rem/1.65 "Lexend",Arial,sans-serif}
+.wd-stack{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:.7rem;align-items:start;margin-top:1.4rem}
+@container (max-width:439px){.wd-stack{grid-template-columns:minmax(0,1fr)}}
+.wd-capture{padding:8px 8px 0;border:1px solid rgba(238,243,247,.08);border-radius:20px;background:var(--wd-tray)}
+.wd-capture figcaption{padding:.5rem .35rem .6rem;color:var(--wd-muted);font:400 .7rem/1.3 "Lexend",Arial,sans-serif}
+.project-theme-widget .tag-row{padding-top:1.2rem}
+.project-theme-widget .tag-row span{padding:.4rem .75rem;border:1px solid rgba(143,224,189,.28);border-radius:999px;color:#d6e2ea;background:var(--wd-card);font:500 .72rem/1.2 "Lexend",Arial,sans-serif;letter-spacing:.01em;text-transform:none}
+.project-theme-widget .card-link.wd-button{
+  min-height:48px;margin-top:1.2rem;padding:0 1.3rem;border:0;border-radius:16px;
+  color:var(--wd-ink);background:var(--wd-mint-solid);
+  font:600 .9rem/1 "Lexend",Arial,sans-serif;letter-spacing:0;text-transform:none;
+  transition:background .2s;
+}
+.project-theme-widget .card-link.wd-button:hover{color:var(--wd-ink);background:#b4f0d5}
+.project-theme-widget a:focus-visible{outline:2px solid var(--wd-mint);outline-offset:3px}
 
 .toolkit{padding-block:5rem;display:grid;grid-template-columns:.8fr 1.2fr;align-items:center;gap:clamp(2rem,8vw,8rem);border-block:1px solid var(--line)}
 .toolkit h2{margin:0;font-size:clamp(3rem,6.7vw,5.5rem)}
@@ -601,9 +901,6 @@ a.social-row:focus-visible{outline-offset:-5px;outline-color:var(--noir)}
   .project-grid{display:flex;flex-direction:column}
   .project-card,.project-feature,.project-solver,.project-hough,.project-wide-side{min-height:350px}
   .project-feature{min-height:460px}
-  /* Stacked cards: copy spans the full width, so the art fades out toward the
-     top-left where the kicker and headline sit and keeps its bottom-right motif. */
-  .project-art{opacity:.55;-webkit-mask-image:linear-gradient(160deg,transparent 22%,#000 68%);mask-image:linear-gradient(160deg,transparent 22%,#000 68%)}
   .project-kicker{margin-top:2rem}
   .fitamon-signature{margin-top:1.4rem}
   .toolkit{padding-block:4rem}
